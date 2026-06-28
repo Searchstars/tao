@@ -643,7 +643,10 @@ pub fn create_delegate_class() {
 
       // Dynamically set the delegate class name
       config.setDelegateClass(Some(super::scene::TaoSceneDelegate::class()));
-      Retained::as_ptr(&config) as _
+      // Return an autoreleased object to match Objective-C method return semantics.
+      // Returning the raw pointer from `config` would drop the `Retained` before UIKit
+      // can retain the scene configuration during scene connection.
+      Retained::autorelease_return(config) as _
     }
   }
 
